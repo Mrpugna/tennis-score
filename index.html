@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roland Garros Tennis Umpire</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --rg-green: #0F5234;
+  --rg-green-dark: #0A3622;
+  --rg-clay: #C35323;
+  --rg-clay-light: #D66332;
+  --rg-cream: #FDFBF7;
+  --rg-cream-dark: #F3ECE2;
+  --rg-text-dark: #1E2E26;
+  --rg-text-light: #FDFBF7;
+  --font-sans: 'Plus Jakarta Sans', sans-serif;
+  --font-serif: 'Playfair Display', serif;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:#1a1a1a;color:var(--rg-text-dark);padding:20px 0}
+
+/* Main Container styled like a premium mobile device frame */
+.app{
+  max-width:390px;
+  margin:0 auto;
+  background:var(--rg-cream-dark);
+  border-radius:40px;
+  border: 8px solid #2d2d2d;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  position: relative;
+}
+
+.scr{display:none;flex-direction:column;padding:0}
+.scr.on{display:flex}
+
+/* Header Banner Styling */
+.rg-header {
+  background: var(--rg-green);
+  padding: 20px;
+  text-align: center;
+  color: var(--rg-text-light);
+  border-bottom: 4px solid var(--rg-clay);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.rg-logo-placeholder {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  border: 2px solid var(--rg-text-light);
+  padding: 4px 12px;
+  border-radius: 4px;
+}
+.header-actions {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+}
+.header-btn {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: var(--rg-text-light);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.header-btn:hover { background: rgba(255,255,255,0.2); }
+#timer-display {
+  font-size: 13px;
+  font-weight: 600;
+  background: rgba(0,0,0,0.2);
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: #FBD1A2;
+}
+
+/* Form Inputs & Setup Elements */
+input[type=text]{
+  background:var(--rg-cream);
+  border:1.5px solid var(--rg-cream-dark);
+  border-radius:12px;
+  padding:14px;
+  font-size:15px;
+  color:var(--rg-text-dark);
+  font-family:var(--font-sans);
+  font-weight: 500;
+  outline:none;
+  width:100%;
+  transition: 0.2s;
+}
+input[type=text]:focus{border-color:var(--rg-green);}
+.seg{display:flex;gap:8px}
+.sb{
+  flex:1;
+  padding:12px 6px;
+  border-radius:12px;
+  border:1.5px solid var(--rg-cream-dark);
+  background:var(--rg-cream);
+  font-size:14px;
+  font-weight:600;
+  color:var(--rg-text-dark);
+  cursor:pointer;
+  text-align:center;
+}
+.sb.on{background:var(--rg-green);color:#fff;border-color:var(--rg-green)}
+.tog-row{display:flex;align-items:center;justify-content:space-between;background:var(--rg-cream);border-radius:12px;padding:14px;border:1.5px solid var(--rg-cream-dark)}
+.tog{width:46px;height:26px;background:#ccc;border-radius:13px;position:relative;cursor:pointer;transition:.2s}
+.tog.on{background:var(--rg-green)}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:.2s}
+.tog.on::after{left:23px}
+.lbl{font-size:12px;font-weight:700;color:var(--rg-green);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+
+/* Umpire Speech Card */
+#umpire-bubble {
+  margin: 16px 16px 0;
+  background: var(--rg-cream);
+  border-radius: 16px;
+  border: 1px dashed var(--rg-green);
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#umpire-text {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-style: italic;
+  color: var(--rg-green);
+  font-weight: 500;
+}
+
+/* Set Score Dashboard */
+.set-board {
+  margin: 12px 16px 0;
+  background: var(--rg-cream);
+  border-radius: 16px;
+  padding: 14px 20px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+}
+#set-score {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--rg-clay);
+}
+
+/* Premium Player Clay Cards */
+.player-card {
+  background: var(--rg-clay);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(195,83,35,0.2);
+  cursor: pointer;
+  transition: transform 0.1s, background-color 0.2s;
+  user-select: none;-webkit-user-select:none;
+}
+.player-card:active { transform: scale(0.98); }
+.card-header {
+  background: var(--rg-green);
+  color: var(--rg-text-light);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+.card-body {
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  /* Watermark style texture similar to court engraving */
+  background-image: radial-gradient(circle at 85% 50%, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 50%);
+}
+.score-big {
+  font-family: var(--font-serif);
+  font-size: 76px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--rg-text-light);
+}
+.games-box {
+  text-align: right;
+  color: rgba(255,255,255,0.9);
+}
+
+/* Control Buttons at Bottom */
+.btn-action-container { padding: 16px; display: flex; gap: 12px; }
+.btn-action-secondary {
+  flex: 1;
+  background: var(--rg-cream);
+  border: 1.5px solid var(--rg-cream-dark);
+  border-radius: 14px;
+  padding: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  color: var(--rg-text-dark);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.btn-action-primary {
+  background: var(--rg-clay);
+  color: white;
+  border: none;
+  border-radius: 14px;
+  padding: 16px;
+  font-size: 16px;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.btn-action-primary:hover { background: var(--rg-clay-light); }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <div class="scr on" id="s-setup" style="padding:24px 20px; gap:16px; background: var(--rg-cream);">
+    <div style="text-align: center; margin-bottom: 8px;">
+      <div style="font-family: var(--font-serif); font-size: 26px; font-weight: 700; color: var(--rg-green);">Roland Garros</div>
+      <div style="font-size: 13px; color: var(--rg-clay); font-weight: 600; letter-spacing: 1px; text-transform: uppercase;">Umpire Dashboard</div>
+    </div>
+  
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <div class="lbl">Match Type</div>
+      <div class="seg">
+        <div class="sb on" onclick="setSeg(this,'type','singles')">Singles</div>
+        <div class="sb" onclick="setSeg(this,'type','doubles')">Doubles</div>
+      </div>
+    </div>
+  
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="lbl">Player Competitors</div>
+      <input type="text" id="p1name" placeholder="Player 1" value="Player 1">
+      <input type="text" id="p2name" placeholder="Player 2" value="Player 2">
+    </div>
+  
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <div class="lbl">Match Format</div>
+      <div class="seg">
+        <div class="sb" onclick="setSeg(this,'fmt','1')">1 Set</div>
+        <div class="sb on" onclick="setSeg(this,'fmt','3')">Best of 3</div>
+        <div class="sb" onclick="setSeg(this,'fmt','5')">Best of 5</div>
+      </div>
+    </div>
+  
+    <div class="tog-row">
+      <span style="font-size:14px; font-weight:600;">Final Set Tie-break</span>
+      <div class="tog on" id="tog-tb" onclick="this.classList.toggle('on')"></div>
+    </div>
+  
+    <div class="tog-row">
+      <span style="font-size:14px; font-weight:600;"><i class="ti ti-volume" style="font-size:16px; color:var(--rg-green); margin-right:4px; vertical-align:middle;"></i>Audio Umpire Voice</span>
+      <div class="tog on" id="tog-sound" onclick="this.classList.toggle('on')"></div>
+    </div>
+  
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <div class="lbl">First Server</div>
+      <div class="seg">
+        <div class="sb on" id="srv-p1" onclick="setServer(0)">Player 1</div>
+        <div class="sb" id="srv-p2" onclick="setServer(1)">Player 2</div>
+      </div>
+    </div>
+  
+    <button onclick="startMatch()" class="btn-action-primary" style="margin-top:8px;">
+      Start Match
+    </button>
+  </div>
+
+  <div class="scr" id="s-main" style="flex:1; min-height:680px">
+    <div class="rg-header">
+      <div class="rg-logo-placeholder">Roland Garros</div>
+      <div class="header-actions">
+        <button onclick="showHistory()" class="header-btn"><i class="ti ti-history"></i> Log</button>
+        <div id="timer-display"><i class="ti ti-clock"></i> 0:00</div>
+        <button onclick="resetConfirm()" class="header-btn"><i class="ti ti-refresh"></i> Reset</button>
+      </div>
+    </div>
+  
+    <div id="umpire-bubble">
+      <i class="ti ti-microphone" style="font-size:22px; color: var(--rg-green);"></i>
+      <span id="umpire-text">"Quiet please."</span>
+    </div>
+  
+    <div class="set-board">
+      <div style="font-size:11px; font-weight:700; color:var(--rg-green); letter-spacing:1.5px; margin-bottom:6px; text-transform:uppercase; text-align:center;">Current Sets Match Score</div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:8px; width:35%">
+          <span id="set-p1name" style="font-size:14px;font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">P1</span>
+          <span id="set-balls-p1" style="display:flex;gap:4px"></span>
+        </div>
+        <div id="set-score" style="width:30%; text-align:center;">0 – 0</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-direction:row-reverse; width:35%">
+          <span id="set-p2name" style="font-size:14px;font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">P2</span>
+          <span id="set-balls-p2" style="display:flex;gap:4px;flex-direction:row-reverse"></span>
+        </div>
+      </div>
+    </div>
+  
+    <div style="display:flex; flex-direction:column; gap:14px; padding:16px; flex:1; justify-content:center">
+      <div id="card-p1" class="player-card" onclick="addPoint(0)">
+        <div class="card-header">
+          <div style="display:flex;align-items:center;gap:6px">
+            <span id="ball-p1" style="font-size:16px; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.3)); visibility:hidden;">🎾</span>
+            <span id="main-p1name">Player 1</span>
+          </div>
+          <div style="font-size:10px; opacity:0.8; text-transform:uppercase; font-weight:700;">Click Card to Point</div>
+        </div>
+        <div class="card-body">
+          <div id="pts-p1" class="score-big">0</div>
+          <div class="games-box">
+            <div style="font-size:10px; text-transform:uppercase; letter-spacing:0.5px; opacity:0.7; font-weight:700;">Games</div>
+            <div id="games-p1" style="font-size:28px; font-weight:700; font-family:var(--font-serif)">0</div>
+          </div>
+        </div>
+      </div>
+  
+      <div style="text-align:center; font-family:var(--font-serif); font-size:13px; font-weight:700; color:var(--rg-green); letter-spacing:2px;">COURT PHILIPPE-CHATRIER</div>
+  
+      <div id="card-p2" class="player-card" onclick="addPoint(1)">
+        <div class="card-header">
+          <div style="display:flex;align-items:center;gap:6px">
+            <span id="ball-p2" style="font-size:16px; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.3)); visibility:hidden;">🎾</span>
+            <span id="main-p2name">Player 2</span>
+          </div>
+          <div style="font-size:10px; opacity:0.8; text-transform:uppercase; font-weight:700;">Click Card to Point</div>
+        </div>
+        <div class="card-body">
+          <div id="pts-p2" class="score-big">0</div>
+          <div class="games-box">
+            <div style="font-size:10px; text-transform:uppercase; letter-spacing:0.5px; opacity:0.7; font-weight:700;">Games</div>
+            <div id="games-p2" style="font-size:28px; font-weight:700; font-family:var(--font-serif)">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  
+    <div class="btn-action-container">
+      <button onclick="undoPoint()" class="btn-action-secondary">
+        <i class="ti ti-arrow-back-up"></i>Correction
+      </button>
+      <button onclick="shareScore()" class="btn-action-secondary">
+        <i class="ti ti-share"></i>Data Share
+      </button>
+    </div>
+  </div>
+
+  <div class="scr" id="s-history" style="flex:1;min-height:600px; background: var(--rg-cream);">
+    <div style="display:flex;align-items:center;gap:12px;padding:20px 20px 0; border-bottom: 2px solid var(--rg-cream-dark); padding-bottom:12px;">
+      <button onclick="showMain()" class="btn-action-secondary" style="padding:6px 12px; border-radius:8px; font-size:12px;">
+        <i class="ti ti-arrow-left"></i> Court
+      </button>
+      <div style="font-family:var(--font-serif); font-size:20px; font-weight:700; color:var(--rg-green)">Match Timeline</div>
+    </div>
+    <div id="history-list" style="padding:16px 20px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;max-height:560px"></div>
+  </div>
+
+  <div class="scr" id="s-win" style="flex:1;min-height:600px;align-items:center;justify-content:center;padding:32px 24px;gap:20px;text-align:center; background: var(--rg-green); color: white;">
+    <div style="font-size:56px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));">🏆</div>
+    <div style="font-family: var(--font-serif); font-size:32px; font-weight:700; color: #FBD1A2;" id="win-name">Winner Champion!</div>
+    <div style="font-size:14px; text-transform:uppercase; letter-spacing:2px; color:rgba(255,255,255,0.7);" id="win-score">Match Concluded</div>
+    <div style="background:var(--rg-clay); border-radius:16px; padding:16px 32px; box-shadow:0 6px 15px rgba(0,0,0,0.2); margin:8px 0; width:100%;">
+      <div id="win-detail" style="font-size:18px; font-family:var(--font-serif); font-weight:700;"></div>
+    </div>
+    <div id="win-time" style="font-size:14px; opacity:0.8;"></div>
+    <div style="display:flex;gap:12px;width:100%;margin-top:16px">
+      <button onclick="shareScore()" class="btn-action-secondary" style="border:none;">
+        <i class="ti ti-share"></i>Export Result
+      </button>
+      <button onclick="newMatch()" class="btn-action-primary" style="flex:1; background:#FBD1A2; color:var(--rg-green-dark)">
+        Next Match
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const POINTS = ['0','15','30','40'];
+
+let state = {
+  p1:'Player 1', p2:'Player 2',
+  pts:[0,0], games:[0,0], sets:[0,0],
+  serving:0, server:0,
+  tiebk:true, fmt:3,
+  inTb:false, tbPts:[0,0],
+  history:[], history_log:[],
+  startTime:null, timerInt:null,
+  matchDone:false, soundOn:true
+};
+let segState = {type:'singles', fmt:'3'};
+let serverPick = 0;
+
+// ── SPEECH SYNTHESIS ──────────────────────────────────────────────
+let speechQ = [];
+let speaking = false;
+
+function enqueue(text) {
+  speechQ.push(text);
+  if(!speaking) drainQ();
+}
+
+function drainQ() {
+  if(speechQ.length === 0){ speaking = false; return; }
+  speaking = true;
+  const u = new SpeechSynthesisUtterance(speechQ.shift());
+  u.rate = 0.88;
+  u.pitch = 0.85;
+  u.volume = 1;
+  const voices = window.speechSynthesis.getVoices();
+  const brit = voices.find(v=>/en.GB/i.test(v.lang)) || voices.find(v=>/en/i.test(v.lang));
+  if(brit) u.voice = brit;
+  u.onend = ()=>{ setTimeout(drainQ, 160); };
+  u.onerror = ()=>{ setTimeout(drainQ, 160); };
+  window.speechSynthesis.speak(u);
+}
+
+if(window.speechSynthesis) window.speechSynthesis.getVoices();
+window.speechSynthesis && window.speechSynthesis.addEventListener && window.speechSynthesis.addEventListener('voiceschanged',()=>{});
+
+function announce(text) {
+  if(!state.soundOn) return;
+  if(!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  speechQ = [];
+  speaking = false;
+  enqueue(text);
+}
+
+function buildCall(scoringPlayer) {
+  const {p1, p2, pts, games, sets, inTb, tbPts, serving} = state;
+  if(inTb) {
+    const s0 = serving===0 ? tbPts[0] : tbPts[1];
+    const s1 = serving===0 ? tbPts[1] : tbPts[0];
+    return `${s0}... ${s1}`;
+  }
+  const me = pts[scoringPlayer], opp = pts[1-scoringPlayer];
+  if(me >= 3 && opp >= 3) {
+    if(me === opp) return 'Deuce';
+    if(me > opp) return `Advantage ${[p1,p2][scoringPlayer]}`;
+    return 'Deuce';
+  }
+  const srvPts = pts[serving];
+  const rcvPts = pts[1-serving];
+  const srvLabel = POINTS[srvPts] || '0';
+  const rcvLabel = POINTS[rcvPts] || '0';
+  if(srvPts === 3 && rcvPts === 3) return 'Deuce';
+  return `${srvLabel}... ${rcvLabel}`;
+}
+
+function buildGameCall(winner) {
+  const {p1,p2,games} = state;
+  const winName = winner===0?p1:p2;
+  return `Game, ${winName}. Games: ${games[0]}... ${games[1]}`;
+}
+
+function buildSetCall(winner) {
+  const {p1,p2,sets} = state;
+  const winName = winner===0?p1:p2;
+  return `Set, ${winName}. Sets: ${sets[0]}... ${sets[1]}`;
+}
+
+function buildMatchCall(winner) {
+  const {p1,p2,sets} = state;
+  const winName = winner===0?p1:p2;
+  return `Game, set and match, ${winName}. ${sets[0]}... ${sets[1]}`;
+}
+
+function showUmpire(text) {
+  const el = document.getElementById('umpire-text');
+  if(el) el.textContent = `"${text}"`;
+}
+
+// ── SETUP ─────────────────────────────────────────────────────────
+function setSeg(el, key, val) {
+  segState[key] = val;
+  el.closest('.seg').querySelectorAll('.sb').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+}
+function setServer(i) {
+  serverPick = i;
+  document.getElementById('srv-p1').classList.toggle('on', i===0);
+  document.getElementById('srv-p2').classList.toggle('on', i===1);
+}
+
+function startMatch() {
+  state.p1 = document.getElementById('p1name').value || 'Player 1';
+  state.p2 = document.getElementById('p2name').value || 'Player 2';
+  state.tiebk = document.getElementById('tog-tb').classList.contains('on');
+  state.soundOn = document.getElementById('tog-sound').classList.contains('on');
+  state.fmt = parseInt(segState.fmt);
+  state.serving = serverPick;
+  state.server = serverPick;
+  state.pts=[0,0]; state.games=[0,0]; state.sets=[0,0];
+  state.history=[]; state.history_log=[];
+  state.inTb=false; state.tbPts=[0,0]; state.matchDone=false;
+  state.startTime = Date.now();
+  if(state.timerInt) clearInterval(state.timerInt);
+  state.timerInt = setInterval(updateTimer, 1000);
+  updateUI();
+  showMain();
+  const serverName = serverPick===0?state.p1:state.p2;
+  setTimeout(()=>announce(`${serverName} to serve. Love all.`), 400);
+  showUmpire(`${serverName} to serve. Love all.`);
+}
+
+function updateTimer() {
+  const e = Math.floor((Date.now()-state.startTime)/1000);
+  const m = Math.floor(e/60), s = e%60;
+  const el = document.getElementById('timer-display');
+  if(el) el.innerHTML = `<i class="ti ti-clock"></i> ${m}:${s.toString().padStart(2,'0')}`;
+}
+
+// ── SCORING ───────────────────────────────────────────────────────
+function ptsLabel(i) {
+  if(state.inTb) return state.tbPts[i].toString();
+  const p=state.pts, me=p[i], opp=p[1-i];
+  if(me//deuce check
+    >=3&&opp>=3){
+    if(me===opp) return '40'; // Will be styled structurally or show Ad
+    return me>opp?'Ad':'40';
+  }
+  return POINTS[me]||'0';
+}
+
+function addPoint(player) {
+  if(state.matchDone) return;
+  if(navigator.vibrate) navigator.vibrate(30);
+  const card = document.getElementById('card-p'+[1,2][player]);
+  card.style.backgroundColor='#9E3E16'; // darken clay temporarily on click
+  setTimeout(()=>card.style.backgroundColor='',220);
+
+  state.history.push(JSON.stringify({
+    pts:[...state.pts], games:[...state.games], sets:[...state.sets],
+    serving:state.serving, server:state.server,
+    inTb:state.inTb, tbPts:[...state.tbPts],
+    history_log:[...state.history_log]
+  }));
+
+  if(state.inTb) {
+    state.tbPts[player]++;
+    const tp=state.tbPts, opp=1-player;
+    const total=tp[0]+tp[1];
+    if(tp[player]>=7 && tp[player]-tp[opp]>=2) {
+      winGame(player); return;
+    }
+    if(total===1||(total>1&&total%2===0)) state.serving=1-state.serving;
+    const tbCall = buildCall(player);
+    showUmpire(tbCall); announce(tbCall);
+  } else {
+    state.pts[player]++;
+    const p=state.pts, opp=1-player;
+    if(p[player]>=4 && p[player]-p[opp]>=2) {
+      winGame(player); return;
+    }
+    const call = buildCall(player);
+    showUmpire(call); announce(call);
+  }
+
+  addHistoryEntry(player,'point');
+  updateUI();
+}
+
+function winGame(player) {
+  state.games[player]++;
+  addHistoryEntry(player,'game');
+  
+  const gc = buildGameCall(player);
+  showUmpire(gc); announce(gc);
+
+  state.pts=[0,0]; state.tbPts=[0,0]; state.inTb=false;
+  state.serving=1-state.server; state.server=state.serving;
+
+  const g=state.games, opp=1-player;
+  if((g[player]>=6&&g[player]-g[opp]>=2)||(g[player]===7&&g[opp]===6)) {
+    winSet(player); return;
+  }
+  if(g[0]===6&&g[1]===6&&state.tiebk) {
+    state.inTb=true;
+    addHistoryEntry(-1,'tiebreak');
+    showUmpire('Tie-break'); announce('Tie-break');
+  }
+  updateUI();
+}
+
+function winSet(player) {
+  state.sets[player]++;
+  addHistoryEntry(player,'set');
+  state.games=[0,0];
+  const need=Math.ceil(state.fmt/2);
+  if(state.sets[player]>=need) {
+    endMatch(player); return;
+  }
+  const sc=buildSetCall(player);
+  showUmpire(sc); announce(sc);
+  updateUI();
+}
+
+function endMatch(player) {
+  state.matchDone=true;
+  clearInterval(state.timerInt);
+  const mc=buildMatchCall(player);
+  showUmpire(mc); announce(mc);
+  const e=Math.floor((Date.now()-state.startTime)/1000);
+  const m=Math.floor(e/60),s=e%60;
+  document.getElementById('win-name').textContent=[state.p1,state.p2][player]+' Wins!';
+  document.getElementById('win-detail').textContent='Final Score: '+state.sets[0]+' – '+state.sets[1];
+  document.getElementById('win-time').textContent='Match Duration: '+m+':'+s.toString().padStart(2,'0');
+  setTimeout(()=>show('s-win'), 1800);
+}
+
+function undoPoint() {
+  if(state.history.length===0) return;
+  if(navigator.vibrate) navigator.vibrate([20,30,20]);
+  const snap=JSON.parse(state.history.pop());
+  state.pts=[...snap.pts]; state.games=[...snap.games]; state.sets=[...snap.sets];
+  state.serving=snap.serving; state.server=snap.server;
+  state.inTb=snap.inTb; state.tbPts=[...snap.tbPts];
+  state.history_log=[...snap.history_log];
+  announce('Point corrected');
+  showUmpire('Point corrected');
+  updateUI();
+}
+
+function addHistoryEntry(player, type) {
+  state.history_log = state.history_log||[];
+  const icons={point:'• Point',game:'■ Game',set:'🏆 Set',tiebreak:'⬪ Tie-break'};
+  state.history_log.push({player,type,label:icons[type],
+    sets:[...state.sets],games:[...state.games]});
+}
+
+// ── UI UPDATES ───────────────────────────────────────────────────
+function updateUI() {
+  const {p1,p2,games,sets,serving,pts}=state;
+  document.getElementById('main-p1name').textContent=p1;
+  document.getElementById('main-p2name').textContent=p2;
+  document.getElementById('set-p1name').textContent=p1;
+  document.getElementById('set-p2name').textContent=p2;
+  document.getElementById('games-p1').textContent=games[0];
+  document.getElementById('games-p2').textContent=games[1];
+  document.getElementById('set-score').textContent=sets[0]+' – '+sets[1];
+  
+  // Update Big Displays
+  document.getElementById('pts-p1').textContent=ptsLabel(0);
+  document.getElementById('pts-p2').textContent=ptsLabel(1);
+  
+  // Set ball indicator visibility (serving)
+  document.getElementById('ball-p1').style.visibility=serving===0?'visible':'hidden';
+  document.getElementById('ball-p2').style.visibility=serving===1?'visible':'hidden';
+
+  // Highlight Advantage or Deuce contexts softly using colors
+  ['p1','p2'].forEach((p,i)=>{
+    const el=document.getElementById('pts-'+p);
+    const label = ptsLabel(i);
+    if(label === 'Ad') {
+      el.style.color='#FBD1A2'; // high emphasis golden tone for advantage
+    } else {
+      el.style.color='var(--rg-text-light)';
+    }
+  });
+
+  // Render Premium Set Score Bullet Nodes
+  ['p1','p2'].forEach((p,i)=>{
+    const n=sets[i];
+    const el=document.getElementById('set-balls-'+p);
+    if(el) el.innerHTML=Array(n).fill('<span style="width:10px;height:10px;border-radius:50%;background:var(--rg-clay);display:inline-block;box-shadow:inset 0 1px 3px rgba(0,0,0,0.3)"></span>').join('');
+  });
+}
+
+function showHistory() {
+  const el=document.getElementById('history-list');
+  const log=state.history_log||[];
+  if(log.length===0){
+    el.innerHTML='<div style="text-align:center;color:var(--rg-green);padding:40px 0;font-size:14px;font-weight:500;">No point records yet.</div>';
+  } else {
+    el.innerHTML=[...log].reverse().map(e=>{
+      const nm=e.player>=0?[state.p1,state.p2][e.player]:'';
+      const colors={point:'var(--rg-text-dark)',game:'var(--rg-green)',set:'var(--rg-clay)',tiebreak:'#7B2EAA'};
+      return `<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--rg-cream);border-radius:12px;border:1px solid var(--rg-cream-dark)">
+        <span style="font-size:13px;font-weight:700;color:${colors[e.type]};min-width:70px">${e.label}</span>
+        <span style="font-size:14px;font-weight:600;color:var(--rg-text-dark)">${nm}</span>
+        ${e.type!=='point'?`<span style="margin-left:auto;font-family:var(--font-serif);font-weight:700;font-size:13px;color:var(--rg-clay)">${e.games[0]}–${e.games[1]}</span>`:''}
+      </div>`;
+    }).join('');
+  }
+  show('s-history');
+}
+
+function showMain(){ show('s-main'); }
+function show(id){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+}
+function resetConfirm(){
+  if(confirm('Reset the match? All current progress on court will be permanently lost.')){
+    clearInterval(state.timerInt);
+    if(window.speechSynthesis) window.speechSynthesis.cancel();
+    newMatch();
+  }
+}
+function newMatch(){
+  clearInterval(state.timerInt);
+  if(window.speechSynthesis) window.speechSynthesis.cancel();
+  show('s-setup');
+}
+function shareScore() {
+  const txt=`🎾 Roland Garros Match Update\n${state.p1} vs ${state.p2}\nSets: ${state.sets[0]}–${state.sets[1]} | Games: ${state.games[0]}–${state.games[1]}`;
+  if(navigator.share) {
+    navigator.share({text:txt,title:'Tennis Score'});
+  } else if(navigator.clipboard) {
+    navigator.clipboard.writeText(txt).then(()=>alert('Match score copied to clipboard!'));
+  }
+}
+
+// Player configuration real-time sync with screen components
+document.getElementById('p1name').addEventListener('input',e=>{
+  document.getElementById('srv-p1').textContent=e.target.value||'Player 1';
+});
+document.getElementById('p2name').addEventListener('input',e=>{
+  document.getElementById('srv-p2').textContent=e.target.value||'Player 2';
+});
+</script>
+</body>
+</html>
